@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unutma Beni - Aşk Şiirleri</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hoş Geldiniz Ekranı */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            animation: fadeOut 0.5s ease-in-out 3s forwards;
+        }
+
+        #welcome-screen h1 {
+            font-size: 3em;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        #welcome-screen p {
+            font-size: 1.5em;
+            color: #e3f2fd;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.2);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        /* Uçan Çiçekler */
+        .flower {
+            position: fixed;
+            font-size: 2.5em;
+            animation: float 3s ease-in-out;
+            pointer-events: none;
+            z-index: 10001;
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.5));
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(50vh) rotate(180deg) scale(1);
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-20vh) rotate(360deg) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* Ana İçerik */
+        #main-content {
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in-out 3.5s forwards;
+            padding: 40px 20px;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            color: #e3f2fd;
+            font-size: 1.2em;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .poems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .poem-button {
+            background: linear-gradient(135deg, #81d4fa 0%, #4fc3f7 100%);
+            border: 3px solid #e1f5fe;
+            padding: 30px 20px;
+            border-radius: 20px;
+            color: #01579b;
+            font-size: 1.15em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poem-button::before {
+            content: '🌼';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5em;
+            opacity: 0.5;
+        }
+
+        .poem-button:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            background: linear-gradient(135deg, #b3e5fc 0%, #81d4fa 100%);
+            border-color: white;
+        }
+
+        .poem-button:hover::before {
+            opacity: 1;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Modal (Popup) */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.75);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            position: relative;
+            background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%);
+            margin: 5% auto;
+            padding: 45px;
+            border-radius: 25px;
+            max-width: 650px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+            border: 4px solid #81d4fa;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-80px) scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-content::before {
+            content: '🌼';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 2.5em;
+            opacity: 0.3;
+        }
+
+        .modal-content::after {
+            content: '🌼';
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2.5em;
+            opacity: 0.3;
+        }
+
+        .modal-content h2 {
+            color: #01579b;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            text-align: center;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .modal-content p {
+            color: #0277bd;
+            line-height: 2;
+            font-size: 1.15em;
+            white-space: pre-line;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .close {
+            position: absolute;
+            right: 25px;
+            top: 20px;
+            color: #01579b;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 1;
+        }
+
+        .close:hover {
+            color: #0277bd;
+            transform: rotate(90deg);
+        }
+
+        /* Floating flowers decoration */
+        .floating-flower {
+            position: fixed;
+            font-size: 2em;
+            opacity: 0.15;
+            pointer-events: none;
+            animation: floatSlow 20s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        @media (max-width: 768px) {
+            .poems-grid {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .modal-content {
+                margin: 10% 15px;
+                padding: 35px 25px;
+            }
+
+            #welcome-screen h1 {
+                font-size: 2em;
+            }
+
+            #welcome-screen p {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hoş Geldiniz Ekranı -->
+    <div id="welcome-screen">
+        <h1>🌼 Hoş Geldiniz 🌼</h1>
+        <p>Unutma Beni Çiçekleri</p>
+    </div>
+
+    <!-- Ana İçerik -->
+    <div id="main-content">
+        <div class="container">
+            <div class="header">
+                <h1><span>🌼</span>   <span>🌼</span></h1>
+                <p>Aşkın Sonsuz Hikayesi</p>
+            </div>
+            <div class="poems-grid" id="poems-grid"></div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="poem-title"></h2>
+            <p id="poem-text"></p>
+        </div>
+    </div>
+
+    <script>
+        const poems = [
+            {
+                title: "Işık Olan Gözlerin",
+                text: "Gözlerin içimde bir ışık,\nKalbim sana her an yakın.\nEllerin dokunduğunda dünya durur,\nSevdan ruhumu sarar sessizce."
+            },
+            {
+                title: "Bir Gülüş Yeter",
+                text: "Bir gülüşün yeter bana,\nHer nefesin içimde yankılanır.\nZaman durur sen yanımdayken,\nAşkımız kelimelerden büyüktür hep."
+            },
+            {
+                title: "Geceler Seninle",
+                text: "Geceler seninle anlam kazanır,\nRüyalarım hep seninle dolu.\nKalbim sana adanmış artık,\nSensiz dünya eksik ve boş."
+            },
+            {
+                title: "Huzur Veren Eller",
+                text: "Ellerin huzur verir ruhuma,\nBir bakışın kalbimi yakar.\nHer an seni düşünmek isterim,\nSevdan içimde sonsuz akar."
+            },
+            {
+                title: "Teslim Olan Kalp",
+                text: "Kalbim sana teslim oldu,\nGözlerin yıldız gibi parlak.\nBir dokunuşun içimi ısıtır,\nAşkımız sessiz, derin ve saf."
+            },
+            {
+                title: "Bütünleşen Ruh",
+                text: "Ruhum seninle bütünleşti artık,\nHer bakışın içimi büyülüyor.\nZaman seninle yavaş akar,\nKalbim hep sana koşuyor gizlice."
+            },
+            {
+                title: "Değiştiren Öpücük",
+                text: "Bir öpücük dünyaları değiştirir,\nGülüşün sabahımı aydınlatır.\nKalbim sana fısıldar sessizce,\nSensiz anlar anlamsız ve boş."
+            },
+            {
+                title: "Sıcaklık Sarar",
+                text: "Aşkın sıcaklığı içimi sarar,\nGözlerinle dünya güzelleşir her an.\nEllerin bana huzur verir,\nKalbim sana ait sonsuza kadar."
+            },
+            {
+                title: "Zaman Durur",
+                text: "Sen yanımdayken zaman durur,\nHer nefesin bana hayat verir.\nRuhum titrer sen dokunduğunda,\nSevdan kalbimde bir fırtına."
+            },
+            {
+                title: "Bahar Esintisi",
+                text: "Gülüşün bir bahar esintisi,\nKalbim seninle dolup taşar.\nBir bakışın yeter anlatmaya,\nAşkımız kelimelere sığmaz artık."
+            },
+            {
+                title: "Her An Seni İster",
+                text: "Kalbim her an seni ister,\nRuhum sana fısıldar gizlice.\nEllerin dokununca dünya durur,\nAşkın içimde sonsuza akar."
+            },
+            {
+                title: "Tamamlanan Anlar",
+                text: "Seninle her an tamamlanır,\nGözlerin içimde bir yıldız.\nBir gülüşün dünyamı değiştirir,\nKalbim sana koşar sessizce."
+            },
+            {
+                title: "Huzur Veren Eller",
+                text: "Ellerin huzur verir bana,\nRuhum seninle bütünleşir.\nHer bakışın içimi sarar,\nKalbim sana adanmıştır hep."
+            },
+            {
+                title: "Anlamsız Anlar",
+                text: "Sensiz geçen anlar anlamsız,\nSen geldiğinde dünya tamamlanır.\nAşkımız sessizlikte konuşur,\nKalbim seni sever her zaman."
+            },
+            {
+                title: "Güzel Geceler",
+                text: "Geceler seninle güzel olur,\nRüyalarım hep seninle dolu.\nBir dokunuşun yetiyor bana,\nKalbim sana fısıldıyor sevgiyi."
+            },
+            {
+                title: "Deniz Gibi Gözler",
+                text: "Gözlerin bir deniz gibi,\nKalbim içinde kaybolur sessizce.\nNefesin ruhumu sarar derin,\nAşkımız sonsuz ve gerçek artık."
+            },
+            {
+                title: "Bir Bakış Yeter",
+                text: "Bir bakışın yeter anlatmaya,\nHer dokunuşun kalbime işliyor.\nZaman durur sen yanımdayken,\nRuhum sana adanmış tamamen."
+            },
+            {
+                title: "Ait Olan Kalp",
+                text: "Kalbim sana ait hep,\nHer an seni düşünüyorum gizlice.\nSevdan içimde bir ateş,\nHer nefes seni hatırlatıyor bana."
+            },
+            {
+                title: "Umut Veren Gülüş",
+                text: "Gülüşün bana umut verir,\nKaranlıklar seninle kaybolur sessizce.\nKalbim her an seni arar,\nAşkımız yıldızlar kadar parlak."
+            },
+            {
+                title: "Dünya Durur",
+                text: "Sen yanımdayken dünya durur,\nHer bakışın içimi yakar.\nRuhum titrer sen dokunduğunda,\nKalbim sana koşuyor her zaman."
+            },
+            {
+                title: "Huzur Kaynağı",
+                text: "Ellerin bir huzur kaynağı,\nKalbim seninle bütünleşir sessizce.\nBir bakışın yeter anlatmaya,\nSevdan ruhumu sarar derin."
+            },
+            {
+                title: "Hayat Veren Gözler",
+                text: "Gözlerin bana hayat verir,\nKaranlık geceler aydınlanır seninle.\nKalbim sana adanmıştır artık,\nRuhum fısıldar sevgiyi gizlice."
+            },
+            {
+                title: "Nehir Gibi Aşk",
+                text: "Aşkımız bir nehir gibi akar,\nHer an birlikte tamamlanır sessizce.\nSen yanımdayken dünya güzelleşir,\nKalbim sana fısıldıyor her zaman."
+            },
+            {
+                title: "Değişen Dünya",
+                text: "Bir dokunuşun dünyamı değiştirir,\nHer bakışın içimi sarar.\nKalbim sana adanmış sonsuza,\nSevdan ruhumu sarar her an."
+            },
+            {
+                title: "Kaybolan Karanlık",
+                text: "Gülüşün bana hayat verir,\nKaranlıklar seninle kaybolur.\nKalbim her an seni arıyor,\nRuhum sana fısıldıyor sessizce."
+            },
+            {
+                title: "Duran Zaman",
+                text: "Sen yanımdayken zaman durur,\nHer an seninle dolup taşan.\nKalbim sana ait tamamen,\nAşkımız sessizce büyüyor her zaman."
+            },
+            {
+                title: "Teslim Ruh",
+                text: "Ruhum sana teslim olmuş,\nGözlerin her şeyi anlatıyor sessizce.\nKalbim seni seviyor derinden,\nSevdan içimde sonsuz akar."
+            },
+            {
+                title: "Parlayan Yıldız",
+                text: "Aşkımız bir yıldız gibi parlar,\nKaranlık gecede ışık saçıyor.\nKalbim sana koşuyor her an,\nRuhum sana fısıldıyor sevgiyi."
+            },
+            {
+                title: "Yakan Bakışlar",
+                text: "Her bakışın içimi yakıyor,\nEllerin ruhumu sarıyor huzurla.\nKalbim sana fısıldıyor sessizce,\nSevdan içimde bir ateş gibi."
+            },
+            {
+                title: "Başlayan Gün",
+                text: "Gözlerinle başlar her gün,\nKalbim sana koşuyor her an.\nBir dokunuşun yeter bana,\nAşkımız sonsuz ve gerçek artık."
+            }
+        ];
+
+        // Şiir butonlarını oluştur
+        const grid = document.getElementById('poems-grid');
+        poems.forEach((poem, index) => {
+            const button = document.createElement('button');
+            button.className = 'poem-button';
+            button.textContent = poem.title;
+            button.onclick = () => openModal(index);
+            grid.appendChild(button);
+        });
+
+        // Modal işlemleri
+        const modal = document.getElementById('modal');
+        const closeBtn = document.querySelector('.close');
+
+        function openModal(index) {
+            document.getElementById('poem-title').textContent = poems[index].title;
+            document.getElementById('poem-text').textContent = poems[index].text;
+            modal.style.display = 'block';
+        }
+
+        closeBtn.onclick = () => {
+            modal.style.display = 'none';
+        };
+
+        window.onclick = (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        // Uçan çiçekler animasyonu
+        function createFlowers() {
+            const flowers = ['🌼', '💙', '🌸', '💐', '🦋'];
+            const container = document.body;
+            
+            for (let i = 0; i < 25; i++) {
+                setTimeout(() => {
+                    const flower = document.createElement('div');
+                    flower.className = 'flower';
+                    flower.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+                    flower.style.left = Math.random() * 100 + '%';
+                    flower.style.animationDelay = Math.random() * 0.5 + 's';
+                    container.appendChild(flower);
+                    
+                    setTimeout(() => {
+                        flower.remove();
+                    }, 3000);
+                }, i * 120);
+            }
+        }
+
+        // Arka planda sürekli yavaş hareket eden çiçekler
+        function createFloatingFlowers() {
+            const positions = [
+                {top: '10%', left: '5%'},
+                {top: '20%', left: '90%'},
+                {top: '60%', left: '8%'},
+                {top: '80%', left: '85%'},
+                {top: '40%', left: '95%'},
+                {top: '70%', left: '3%'}
+            ];
+
+            positions.forEach((pos, i) => {
+                const flower = document.createElement('div');
+                flower.className = 'floating-flower';
+                flower.textContent = '🌼';
+                flower.style.top = pos.top;
+                flower.style.left = pos.left;
+                flower.style.animationDelay = i * 3 + 's';
+                document.body.appendChild(flower);
+            });
+        }
+
+        // Sayfa yüklendiğinde çiçekleri başlat
+        window.onload = () => {
+            createFlowers();
+            setTimeout(createFloatingFlowers, 3500);
+        };
+    </script>
+</body>
+</html>
